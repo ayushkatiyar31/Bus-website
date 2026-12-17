@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type Ref } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowDownUp,
   ArrowRight,
   BusFront,
   CalendarDays,
-  Check,
   Clock3,
   Headphones,
   IndianRupee,
@@ -263,18 +263,17 @@ type SearchFormProps = {
 };
 
 function SearchForm({ route, onRouteChange }: SearchFormProps) {
+  const router = useRouter();
   const [date, setDate] = useState(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     return `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
   });
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const fromRef = useRef<HTMLSelectElement>(null);
 
   function handleRouteChange(from: string, to: string) {
     onRouteChange({ from, to });
-    setMessage("");
     setError("");
   }
 
@@ -286,15 +285,12 @@ function SearchForm({ route, onRouteChange }: SearchFormProps) {
     event.preventDefault();
     if (route.from === route.to) {
       setError("Choose two different cities to find your bus.");
-      setMessage("");
       fromRef.current?.focus();
       return;
     }
     setError("");
-    const displayDate = date
-      ? new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
-      : "your selected date";
-    setMessage(`Your ${route.from} to ${route.to} search is ready for ${displayDate}.`);
+    const params = new URLSearchParams({ from: route.from, to: route.to, date });
+    router.push(`/search?${params.toString()}`);
   }
 
   return (
@@ -343,7 +339,6 @@ function SearchForm({ route, onRouteChange }: SearchFormProps) {
               min={date || undefined}
               onChange={(event) => {
                 setDate(event.target.value);
-                setMessage("");
               }}
               required
               type="date"
@@ -355,11 +350,6 @@ function SearchForm({ route, onRouteChange }: SearchFormProps) {
           </Button>
         </div>
         {error ? <p className="mt-3 text-sm font-medium text-destructive" role="alert">{error}</p> : null}
-        {message ? (
-          <p className="mt-3 flex items-center gap-2 text-sm font-medium text-success" aria-live="polite">
-            <Check aria-hidden="true" className="size-4" /> {message}
-          </p>
-        ) : null}
       </form>
     </Card>
   );
