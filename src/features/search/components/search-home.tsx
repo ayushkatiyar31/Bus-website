@@ -10,22 +10,31 @@ import {
   Clock3,
   Headphones,
   IndianRupee,
+  Menu,
   MapPin,
   ShieldCheck,
   Sparkles,
   TicketCheck,
+  UserRound,
+  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { cities, popularRoutes } from "../data";
+import { cities, popularRoutes, promotions } from "../data";
 
 const benefits = [
   { icon: ShieldCheck, title: "Travel with confidence", detail: "Verified operators, every time" },
   { icon: TicketCheck, title: "Easy cancellations", detail: "Plans change. We understand." },
   { icon: Headphones, title: "Here when you need us", detail: "Friendly support, around the clock" },
+];
+
+const whyRajBus = [
+  { icon: ShieldCheck, title: "Rides you can count on", detail: "Explore trusted bus partners with clear trip details before you book." },
+  { icon: TicketCheck, title: "Your trip, your way", detail: "Choose a route and date that fit your plans, all in one easy place." },
+  { icon: Headphones, title: "A helping hand, always", detail: "Get friendly support when a plan changes or a question comes up." },
 ];
 
 function BrandMark() {
@@ -43,27 +52,208 @@ function BrandMark() {
 }
 
 function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const links = [
+    { label: "Bus Tickets", href: "#search-buses" },
+    { label: "Offers", href: "#offers" },
+    { label: "Help", href: "#help" },
+  ];
+
   return (
-    <header className="relative z-10 border-b border-border/70 bg-white/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-page">
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-white/90 shadow-[0_4px_20px_-16px_rgba(32,33,36,0.28)] backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-page sm:h-[4.5rem]">
         <BrandMark />
         <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
-          <a className="text-sm font-semibold text-brand" href="#search-buses" aria-current="page">
-            Bus tickets
-          </a>
-          <a className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" href="#popular-routes">
-            Popular routes
-          </a>
-          <a className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" href="#why-rajbus">
-            Why Raj Bus
-          </a>
+          {links.map((link, index) => (
+            <a
+              aria-current={index === 0 ? "page" : undefined}
+              className={cn(
+                "text-sm transition-colors hover:text-brand",
+                index === 0 ? "font-semibold text-brand" : "font-medium text-muted-foreground",
+              )}
+              href={link.href}
+              key={link.href}
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
-        <Button asChild size="sm" variant="outline" className="hidden rounded-full px-4 sm:inline-flex">
-          <a href="#why-rajbus">Need help?</a>
-        </Button>
-        <a className="text-sm font-semibold text-brand sm:hidden" href="#search-buses">Book a bus</a>
+        <div className="hidden items-center gap-3 md:flex">
+          <Button size="sm" variant="outline" className="rounded-full px-4" type="button">
+            <UserRound aria-hidden="true" className="size-4" /> Log in
+          </Button>
+        </div>
+        <div className="flex items-center gap-2 md:hidden">
+          <Button asChild size="sm" className="h-9 rounded-full px-3.5 text-xs">
+            <a href="#search-buses">Book a bus</a>
+          </Button>
+          <button
+            aria-controls="mobile-navigation"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className="grid size-10 place-items-center rounded-xl text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => setMenuOpen((open) => !open)}
+            type="button"
+          >
+            {menuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
+          </button>
+        </div>
       </div>
+      {menuOpen ? (
+        <div className="border-t border-border/70 bg-white px-page py-3 shadow-lg md:hidden" id="mobile-navigation">
+          <nav aria-label="Mobile navigation" className="mx-auto flex max-w-7xl flex-col">
+            {links.map((link) => (
+              <a
+                className="rounded-lg px-3 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted hover:text-brand"
+                href={link.href}
+                key={link.href}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </a>
+            ))}
+            <Button className="mt-2 h-11 justify-center rounded-xl" variant="outline" type="button" onClick={() => setMenuOpen(false)}>
+              <UserRound aria-hidden="true" className="size-4" /> Log in
+            </Button>
+          </nav>
+        </div>
+      ) : null}
     </header>
+  );
+}
+
+function OffersSection() {
+  const tones = {
+    brand: {
+      card: "bg-brand-gradient text-white",
+      badge: "border-white/25 bg-white/15 text-white",
+      code: "border-white/30 bg-white/10 text-white",
+      orb: "border-white/15",
+      accent: "text-white/75",
+      action: "text-white hover:bg-white/15",
+    },
+    peach: {
+      card: "bg-[#fff2e8] text-foreground",
+      badge: "border-brand/10 bg-white/75 text-brand",
+      code: "border-brand/20 bg-white/65 text-brand",
+      orb: "border-brand/10",
+      accent: "text-muted-foreground",
+      action: "text-brand hover:bg-white/70",
+    },
+    night: {
+      card: "bg-[#292541] text-white",
+      badge: "border-white/20 bg-white/10 text-white",
+      code: "border-white/25 bg-white/10 text-white",
+      orb: "border-white/10",
+      accent: "text-white/70",
+      action: "text-white hover:bg-white/10",
+    },
+  } as const;
+
+  return (
+    <section aria-labelledby="offers-title" className="mx-auto max-w-7xl scroll-mt-20 px-page py-12 sm:py-16 lg:py-20" id="offers">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+        <div>
+          <p className="mb-2 text-xs font-bold tracking-[0.14em] text-brand uppercase">A little extra joy</p>
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em] text-foreground sm:text-3xl" id="offers-title">Good trips come with good offers</h2>
+          <p className="mt-2 text-sm text-muted-foreground">A few ways to make your next ride even sweeter.</p>
+        </div>
+        <Badge variant="brand" className="rounded-full px-3 py-1.5">Made for your next trip</Badge>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {promotions.map((offer) => {
+          const tone = tones[offer.tone];
+          return (
+            <Card className={cn("group relative isolate min-h-64 overflow-hidden rounded-2xl border-0 p-0 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover", tone.card)} key={offer.code}>
+              <div aria-hidden="true" className={cn("absolute -right-12 -top-14 -z-10 size-44 rounded-full border-[22px] opacity-60 transition-transform duration-500 group-hover:scale-110", tone.orb)} />
+              <div aria-hidden="true" className={cn("absolute -right-4 -top-7 -z-10 size-28 rounded-full border opacity-50", tone.orb)} />
+              <div className="flex h-full min-h-64 flex-col p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <Badge variant="outline" className={cn("rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide", tone.badge)}>
+                    {offer.highlight}
+                  </Badge>
+                  <TicketCheck aria-hidden="true" className={cn("size-5", tone.accent)} />
+                </div>
+                <div className="mt-6">
+                  <h3 className="max-w-[16rem] text-xl font-extrabold leading-tight tracking-[-0.035em]">{offer.title}</h3>
+                  <p className={cn("mt-2 max-w-[18rem] text-sm leading-6", tone.accent)}>{offer.description}</p>
+                </div>
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-current/15 pt-4">
+                  <span className={cn("rounded-lg border border-dashed px-3 py-2 font-mono text-xs font-bold tracking-[0.12em]", tone.code)}>{offer.code}</span>
+                  <a className={cn("inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold transition-colors", tone.action)} href="#search-buses">
+                    Book now <ArrowRight aria-hidden="true" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </a>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">Offers shown for this demo. Terms may apply.</p>
+    </section>
+  );
+}
+
+function WhyRajBusSection() {
+  return (
+    <section aria-labelledby="why-title" className="scroll-mt-20 bg-[#fff8f4]" id="why-rajbus">
+      <div className="mx-auto max-w-7xl px-page py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
+          <p className="mb-2 text-xs font-bold tracking-[0.14em] text-brand uppercase">The Raj Bus feeling</p>
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em] text-foreground sm:text-3xl" id="why-title">Why travel with Raj Bus?</h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">We take care of the little details, so you can enjoy the miles that matter.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {whyRajBus.map(({ icon: Icon, title, detail }, index) => (
+            <Card className="group rounded-2xl border-white bg-white/85 p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:p-6" key={title}>
+              <div className={cn("mb-5 grid size-12 place-items-center rounded-2xl text-white shadow-sm transition-transform group-hover:scale-105", index === 1 ? "bg-[#ed562c]" : "bg-brand-gradient")}>
+                <Icon aria-hidden="true" className="size-5" />
+              </div>
+              <h3 className="text-base font-bold tracking-tight text-foreground">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{detail}</p>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SiteFooter() {
+  const groups = [
+    { title: "Travel", links: [{ label: "Bus tickets", href: "#search-buses" }, { label: "Popular routes", href: "#popular-routes" }, { label: "Offers", href: "#offers" }] },
+    { title: "Raj Bus", links: [{ label: "Why Raj Bus", href: "#why-rajbus" }, { label: "Back to top", href: "#top" }] },
+    { title: "We’re here to help", links: [{ label: "Help & support", href: "#help" }, { label: "Email us", href: "mailto:help@rajbus.example" }] },
+  ];
+
+  return (
+    <footer className="scroll-mt-20 border-t border-border bg-white" id="help">
+      <div className="mx-auto max-w-7xl px-page pb-6 pt-10 sm:pb-7 sm:pt-12">
+        <div className="grid gap-9 sm:grid-cols-[1.4fr_1fr_1fr_1.15fr] sm:gap-8">
+          <div>
+            <BrandMark />
+            <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">Made for the miles, little moments, and memories in between.</p>
+          </div>
+          {groups.map((group) => (
+            <div key={group.title}>
+              <h3 className="text-xs font-bold tracking-wide text-foreground uppercase">{group.title}</h3>
+              <ul className="mt-3 space-y-2.5">
+                {group.links.map((link) => (
+                  <li key={link.label}>
+                    <a className="text-sm text-muted-foreground transition-colors hover:text-brand" href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="mt-9 flex flex-col gap-2 border-t border-border pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Raj Bus. All good roads lead somewhere.</p>
+          <p>Designed for easy journeys.</p>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -224,9 +414,10 @@ export function SearchHome({ className }: SearchHomeProps) {
   }
 
   return (
-    <main id="top" className={cn("min-h-screen overflow-hidden bg-background", className)}>
+    <div id="top" className={cn("min-h-screen bg-background", className)}>
       <SiteHeader />
 
+      <main>
       <section className="relative isolate bg-[#fff8f4]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute -right-28 -top-36 size-[27rem] rounded-full bg-orange-200/35 blur-3xl" />
@@ -248,7 +439,7 @@ export function SearchHome({ className }: SearchHomeProps) {
             </p>
           </div>
 
-          <div className="mx-auto mt-9 max-w-5xl scroll-mt-8 sm:mt-11 lg:mt-14" id="search-buses">
+          <div className="mx-auto mt-9 max-w-5xl scroll-mt-20 sm:mt-11 lg:mt-14" id="search-buses">
             <SearchForm route={route} onRouteChange={setRoute} />
             <p className="mt-3 text-center text-xs font-medium text-muted-foreground">
               <span className="text-brand">●</span> Rajasthan &amp; beyond &nbsp;·&nbsp; Trusted rides, happy roads
@@ -271,7 +462,7 @@ export function SearchHome({ className }: SearchHomeProps) {
         </div>
       </section>
 
-      <section aria-labelledby="popular-title" className="mx-auto max-w-7xl px-page py-12 sm:py-16 lg:py-20" id="popular-routes">
+      <section aria-labelledby="popular-title" className="mx-auto max-w-7xl scroll-mt-20 px-page py-12 sm:py-16 lg:py-20" id="popular-routes">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
           <div>
             <p className="mb-2 text-xs font-bold tracking-[0.14em] text-brand uppercase">A good place to start</p>
@@ -304,30 +495,13 @@ export function SearchHome({ className }: SearchHomeProps) {
         </div>
       </section>
 
-      <section aria-label="Plan your next bus journey" className="mx-auto max-w-7xl px-page pb-12 sm:pb-16" id="why-rajbus">
-        <div className="relative overflow-hidden rounded-2xl bg-brand-gradient px-6 py-7 text-white shadow-[0_18px_40px_-22px_rgba(217,35,46,0.62)] sm:flex sm:items-center sm:justify-between sm:px-9 sm:py-8">
-          <div aria-hidden="true" className="absolute -right-8 -top-20 size-56 rounded-full border border-white/15 sm:right-36" />
-          <div aria-hidden="true" className="absolute -right-2 -top-14 size-44 rounded-full border border-white/15 sm:right-42" />
-          <div className="relative">
-            <p className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-white/80 uppercase"><Clock3 aria-hidden="true" className="size-3.5" /> Your next getaway is closer than you think</p>
-            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">A seat, a window, a little bit of wonder.</h2>
-          </div>
-          <Button asChild className="relative mt-5 h-11 rounded-xl bg-white px-5 font-bold text-brand shadow-sm hover:bg-white/90 sm:mt-0">
-            <a href="#search-buses">Plan your trip <ArrowRight aria-hidden="true" className="size-4" /></a>
-          </Button>
-        </div>
-      </section>
-
-      <footer className="border-t border-border/70 bg-muted/40">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-page py-5 text-center text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:text-left">
-          <BrandMark />
-          <p>Made for the miles and memories in between.</p>
-          <p>© {new Date().getFullYear()} Raj Bus</p>
-        </div>
-      </footer>
+      <OffersSection />
+      <WhyRajBusSection />
 
       <span className="sr-only" aria-live="polite">Selected route: {route.from} to {route.to}</span>
-    </main>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
 
