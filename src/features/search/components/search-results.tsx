@@ -8,12 +8,19 @@ import {
   ArrowLeft,
   ArrowRight,
   BusFront,
+  BedDouble,
+  BatteryCharging,
   CalendarDays,
   Check,
+  CircleCheck,
   Filter,
+  Droplets,
+  Heart,
   IndianRupee,
   MapPin,
   Star,
+  Snowflake,
+  Wifi,
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +30,10 @@ import { Input } from "@/components/ui/input";
 import { cities } from "@/features/search/data";
 import { mockBuses } from "@/features/search/mock-buses";
 import type { BusResult, DepartureSlot, SortOption } from "@/features/search/types";
+import { createDeckSeats, getMockSeatState } from "@/features/search/mock-seat-data";
+import type { DeckName, Seat, SeatState } from "@/features/search/mock-seat-data";
+import { getJourneyPoints } from "@/features/search/mock-points";
+import type { JourneyPoint } from "@/features/search/mock-points";
 import { cn } from "@/lib/utils";
 
 type SearchQuery = { from: string; to: string; date: string };
@@ -241,7 +252,7 @@ function formatTime(time: string) {
   return `${hour}:${String(minutes).padStart(2, "0")} ${suffix}`;
 }
 
-function BusCard({ bus, selected, onViewSeats }: { bus: BusResult; selected: boolean; onViewSeats: () => void }) {
+function BusCard({ bus, expanded, onViewSeats }: { bus: BusResult; expanded: boolean; onViewSeats: () => void }) {
   const isLowOnSeats = bus.seatsLeft <= 6;
 
   return (
@@ -292,22 +303,369 @@ function BusCard({ bus, selected, onViewSeats }: { bus: BusResult; selected: boo
             <IndianRupee aria-hidden="true" className="size-4" />{bus.price}
           </p>
         </div>
-        <Button className="h-10 w-full rounded-xl px-4 text-xs font-bold sm:w-auto sm:min-w-32" onClick={onViewSeats} type="button">
-          {selected ? "Selected" : "View Seats"} {selected ? <Check aria-hidden="true" className="size-4" /> : <ArrowRight aria-hidden="true" className="size-4" />}
+        <Button aria-controls={`seat-panel-${bus.id}`} aria-expanded={expanded} className="h-10 w-full rounded-xl px-4 text-xs font-bold sm:w-auto sm:min-w-32" onClick={onViewSeats} type="button">
+          {expanded ? "Hide Seats" : "View Seats"} {expanded ? <X aria-hidden="true" className="size-4" /> : <ArrowRight aria-hidden="true" className="size-4" />}
         </Button>
       </div>
     </Card>
   );
 }
 
-export function SearchResults({ initialSearch }: { initialSearch: SearchQuery }) {
+type BookingSelection = {
+  busId: string;
+  seatIds: string[];
+  boardingPointId: string;
+  droppingPointId: string;
+};
+
+type DetailTab = "seats" | "points" | "amenities" | "info";
+
+const amenityItems = [
+  { icon: Wifi, label: "On-board Wi-Fi" },
+  { icon: BatteryCharging, label: "Charging point" },
+  { icon: BedDouble, label: "Blanket & pillow" },
+  { icon: Droplets, label: "Water bottle" },
+  { icon: MapPin, label: "Live trip updates" },
+  { icon: Snowflake, label: "Air conditioning" },
+];
+
+function SeatLegend() {
+  const items: { state: SeatState | "selected"; label: string }[] = [
+    { state: "available", label: "Available" },
+    { state: "selected", label: "Selected" },
+    { state: "booked", label: "Booked" },
+    { state: "ladies", label: "Ladies only" },
+  ];
+
+  return (
+    <div aria-label="Seat legend" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-muted-foreground" role="list">
+      {items.map(({ state, label }) => (
+        <span className="inline-flex items-center gap-1.5" key={state} role="listitem">
+          <span className={cn(
+            "size-3.5 rounded-[4px] border",
+            state === "available" && "border-border bg-white",
+            state === "selected" && "border-brand bg-brand",
+            state === "booked" && "border-gray-300 bg-gray-200",
+            state === "ladies" && "border-pink-300 bg-pink-100",
+          )} />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function SeatButton({
+  bus,
+  seat,
+  selected,
+  onSelect,
+}: {
+  bus: BusResult;
+  seat: Seat;
+  selected: boolean;
+  onSelect: (seat: Seat) => void;
+}) {
+  const state = getMockSeatState(bus.id, seat.id);
+  const stateLabel = selected ? "selected" : state === "ladies" ? "ladies-only" : state;
+  const className = selected
+    ? "border-transparent bg-brand-gradient text-white shadow-sm"
+    : state === "booked"
+      ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400"
+      : state === "ladies"
+        ? "border-pink-300 bg-pink-50 text-pink-700 hover:bg-pink-100"
+        : "border-border bg-white text-secondary-foreground hover:border-brand hover:bg-brand-soft hover:text-brand";
+
+  return (
+    <button
+      aria-label={`${seat.label}, ${stateLabel}, ₹${bus.price}`}
+      aria-pressed={selected}
+      className={cn(
+        "flex h-12 min-w-12 flex-col items-center justify-center rounded-lg border text-[10px] font-bold leading-tight transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 sm:h-14 sm:min-w-14",
+        className,
+      )}
+      disabled={state === "booked"}
+      onClick={() => onSelect(seat)}
+      title={`${seat.label} · ₹${bus.price} · ${stateLabel}`}
+      type="button"
+    >
+      {state === "ladies" && !selected ? <Heart aria-hidden="true" className="mb-0.5 size-3 text-pink-500" /> : null}
+      {seat.label}
+    </button>
+  );
+}
+
+function SeatDeck({
+  bus,
+  deck,
+  selectedSeatIds,
+  sleeper,
+  onSelect,
+}: {
+  bus: BusResult;
+  deck: DeckName;
+  selectedSeatIds: string[];
+  sleeper: boolean;
+  onSelect: (seat: Seat) => void;
+}) {
+  const seats = createDeckSeats(deck, sleeper);
+  const rows = Array.from({ length: sleeper ? 5 : 5 }, (_, row) => seats.slice(row * (sleeper ? 3 : 4), (row + 1) * (sleeper ? 3 : 4)));
+
+  return (
+    <div className="mx-auto max-w-md rounded-2xl border border-border bg-[#fafbfc] p-4 sm:p-5">
+      <div className="mb-4 flex items-center justify-between rounded-lg bg-white px-3 py-2 text-[10px] font-semibold text-muted-foreground shadow-xs">
+        <span>{deck === "lower" ? "Front of bus" : "Rear of upper deck"}</span>
+        <span className="rounded-full border border-border px-2 py-1">{sleeper ? "Sleeper berths" : "Seat layout"}</span>
+      </div>
+      {sleeper ? (
+        <div className="mx-auto grid w-fit grid-cols-[repeat(2,minmax(3rem,1fr))_1.5rem_minmax(3rem,1fr)] items-center gap-x-2 gap-y-2.5 sm:gap-x-3">
+          {rows.map((row, rowIndex) => (
+            <div className="contents" key={`${deck}-row-${rowIndex}`}>
+              {row.slice(0, 2).map((seat) => (
+                <SeatButton bus={bus} key={seat.id} onSelect={onSelect} seat={seat} selected={selectedSeatIds.includes(seat.id)} />
+              ))}
+              <span aria-hidden="true" className="flex h-12 items-center justify-center text-[9px] text-muted-foreground/60 sm:h-14">{rowIndex === 0 ? "aisle" : ""}</span>
+              {row[2] ? <SeatButton bus={bus} key={row[2].id} onSelect={onSelect} seat={row[2]} selected={selectedSeatIds.includes(row[2].id)} /> : null}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="mx-auto grid w-fit grid-cols-[repeat(2,minmax(2.75rem,1fr))_1.35rem_repeat(2,minmax(2.75rem,1fr))] items-center gap-x-1.5 gap-y-2.5 sm:gap-x-2">
+          {rows.map((row, rowIndex) => (
+            <div className="contents" key={`${deck}-row-${rowIndex}`}>
+              {row.slice(0, 2).map((seat) => <SeatButton bus={bus} key={seat.id} onSelect={onSelect} seat={seat} selected={selectedSeatIds.includes(seat.id)} />)}
+              <span aria-hidden="true" className="flex h-12 items-center justify-center text-[9px] text-muted-foreground/60 sm:h-14">{rowIndex === 0 ? "aisle" : ""}</span>
+              {row.slice(2, 4).map((seat) => <SeatButton bus={bus} key={seat.id} onSelect={onSelect} seat={seat} selected={selectedSeatIds.includes(seat.id)} />)}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PointChoice({
+  point,
+  group,
+  checked,
+  onChange,
+}: {
+  point: JourneyPoint;
+  group: string;
+  checked: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <label className={cn("flex cursor-pointer gap-3 rounded-xl border p-3.5 transition-colors", checked ? "border-brand/45 bg-brand-soft/70" : "border-border bg-white hover:border-brand/25")}>
+      <input aria-label={`Select ${point.name} at ${point.time}`} checked={checked} className="mt-1 size-4 shrink-0 accent-brand" name={group} onChange={onChange} type="radio" />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center justify-between gap-3">
+          <span className="truncate text-sm font-bold text-foreground">{point.name}</span>
+          <span className="shrink-0 text-xs font-bold text-brand">{point.time}</span>
+        </span>
+        <span className="mt-1 block text-xs text-muted-foreground">{point.address}</span>
+      </span>
+    </label>
+  );
+}
+
+function BookingPanel({
+  bus,
+  selection,
+  onSelectionChange,
+  onClose,
+  onContinue,
+}: {
+  bus: BusResult;
+  selection: BookingSelection;
+  onSelectionChange: (selection: BookingSelection) => void;
+  onClose: () => void;
+  onContinue: () => void;
+}) {
+  const [activeTab, setActiveTab] = useState<DetailTab>("seats");
+  const [activeDeck, setActiveDeck] = useState<DeckName>("lower");
+  const [seatError, setSeatError] = useState("");
+  const sleeper = bus.type.endsWith("Sleeper");
+  const points = getJourneyPoints(bus.from, bus.to);
+  const selectedBoarding = points.boarding.find((point) => point.id === selection.boardingPointId);
+  const selectedDropping = points.dropping.find((point) => point.id === selection.droppingPointId);
+  const total = selection.seatIds.length * bus.price;
+  const canContinue = selection.seatIds.length > 0 && Boolean(selectedBoarding) && Boolean(selectedDropping);
+  const tabs: { id: DetailTab; label: string }[] = [
+    { id: "seats", label: "Seats" },
+    { id: "points", label: "Boarding & Dropping" },
+    { id: "amenities", label: "Amenities" },
+    { id: "info", label: "Bus Info" },
+  ];
+
+  function toggleSeat(seat: Seat) {
+    const isSelected = selection.seatIds.includes(seat.id);
+    if (isSelected) {
+      setSeatError("");
+      onSelectionChange({ ...selection, seatIds: selection.seatIds.filter((id) => id !== seat.id) });
+      return;
+    }
+    if (getMockSeatState(bus.id, seat.id) === "booked") return;
+    if (selection.seatIds.length >= 6) {
+      setSeatError("You can select up to 6 seats per booking.");
+      return;
+    }
+    setSeatError("");
+    onSelectionChange({ ...selection, seatIds: [...selection.seatIds, seat.id] });
+  }
+
+  function updateBoarding(id: string) {
+    onSelectionChange({ ...selection, boardingPointId: id });
+  }
+
+  function updateDropping(id: string) {
+    onSelectionChange({ ...selection, droppingPointId: id });
+  }
+
+  const allSeats = createDeckSeats(activeDeck, sleeper);
+  const lowerDeckLabel = sleeper ? "Lower berths" : "Lower deck";
+  const upperDeckLabel = sleeper ? "Upper berths" : "Upper deck";
+
+  return (
+    <section aria-label={`Choose seats and trip details for ${bus.name}`} className="rounded-2xl border border-brand/15 bg-white shadow-[0_16px_44px_-28px_rgba(32,33,36,0.32)]" id={`seat-panel-${bus.id}`}>
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-white px-4 py-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="bg-brand-gradient grid size-8 shrink-0 place-items-center rounded-lg text-white"><BusFront aria-hidden="true" className="size-4" /></span>
+          <div className="min-w-0"><p className="truncate text-sm font-bold text-foreground">{bus.name}</p><p className="text-[10px] text-muted-foreground">{bus.type} · {bus.from} to {bus.to}</p></div>
+        </div>
+        <button aria-label="Close seat selection" className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={onClose} type="button"><X aria-hidden="true" className="size-4" /></button>
+      </div>
+
+      <div aria-label="Bus booking details" className="grid grid-cols-2 border-b border-border sm:grid-cols-4" role="tablist">
+        {tabs.map((tab) => (
+          <button
+            aria-controls={`booking-tab-${bus.id}`}
+            aria-selected={activeTab === tab.id}
+            className={cn("min-h-11 border-b-2 px-2 py-2 text-[11px] font-semibold transition-colors sm:text-xs", activeTab === tab.id ? "border-brand text-brand" : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground")}
+            id={`booking-tab-button-${bus.id}-${tab.id}`}
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            role="tab"
+            type="button"
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div aria-labelledby={`booking-tab-button-${bus.id}-${activeTab}`} className="min-h-72 px-4 py-4 sm:px-5 sm:py-5" id={`booking-tab-${bus.id}`} role="tabpanel">
+        {activeTab === "seats" ? (
+          <div>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div><h4 className="text-sm font-bold text-foreground">Choose your seats</h4><p className="mt-1 text-xs text-muted-foreground">Pick up to 6 seats. Fares are ₹{bus.price} per seat.</p></div>
+              <div aria-label="Choose deck" className="inline-flex w-fit rounded-lg bg-muted p-1" role="group">
+                {(["lower", "upper"] as const).map((deck) => (
+                  <button aria-pressed={activeDeck === deck} className={cn("rounded-md px-3 py-2 text-[11px] font-semibold transition-colors", activeDeck === deck ? "bg-white text-brand shadow-xs" : "text-muted-foreground hover:text-foreground")} key={deck} onClick={() => setActiveDeck(deck)} type="button">{deck === "lower" ? lowerDeckLabel : upperDeckLabel}</button>
+                ))}
+              </div>
+            </div>
+            <div className="mb-4 flex justify-center"><SeatLegend /></div>
+            <SeatDeck bus={bus} deck={activeDeck} onSelect={toggleSeat} selectedSeatIds={selection.seatIds} sleeper={sleeper} />
+            {seatError ? <p className="mt-3 text-center text-xs font-semibold text-destructive" role="alert">{seatError}</p> : null}
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground"><span className="inline-block size-2 rounded-full bg-brand" /> {allSeats.length} {sleeper ? "berths" : "seats"} on this deck · Tap a seat to select</p>
+          </div>
+        ) : null}
+
+        {activeTab === "points" ? (
+          <div className="grid gap-6 md:grid-cols-2">
+            <fieldset className="space-y-2.5">
+              <legend className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground"><MapPin aria-hidden="true" className="size-4 text-brand" /> Boarding point</legend>
+              {points.boarding.map((point) => <PointChoice checked={selection.boardingPointId === point.id} group={`boarding-${bus.id}`} key={point.id} onChange={() => updateBoarding(point.id)} point={point} />)}
+            </fieldset>
+            <fieldset className="space-y-2.5">
+              <legend className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground"><MapPin aria-hidden="true" className="size-4 rotate-180 text-brand-orange" /> Dropping point</legend>
+              {points.dropping.map((point) => <PointChoice checked={selection.droppingPointId === point.id} group={`dropping-${bus.id}`} key={point.id} onChange={() => updateDropping(point.id)} point={point} />)}
+            </fieldset>
+            {!points.boarding.length || !points.dropping.length ? <p className="text-sm text-muted-foreground">Point details are not available for this route yet.</p> : null}
+          </div>
+        ) : null}
+
+        {activeTab === "amenities" ? (
+          <div>
+            <div className="mb-4"><h4 className="text-sm font-bold text-foreground">On-board amenities</h4><p className="mt-1 text-xs text-muted-foreground">A few comforts for the miles ahead.</p></div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {amenityItems.filter((item) => item.label !== "Air conditioning" || bus.type.startsWith("AC ")).map(({ icon: Icon, label }) => (
+                <div className="flex items-center gap-3 rounded-xl border border-border bg-[#fafbfc] px-3.5 py-3" key={label}>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand"><Icon aria-hidden="true" className="size-4" /></span>
+                  <span className="text-xs font-semibold text-secondary-foreground">{label}</span>
+                  <CircleCheck aria-hidden="true" className="ml-auto size-4 text-success" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {activeTab === "info" ? (
+          <div className="grid gap-5 md:grid-cols-[1fr_1.2fr]">
+            <div>
+              <h4 className="text-sm font-bold text-foreground">About this bus</h4>
+              <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-[#fafbfc] px-3.5">
+                <div className="flex justify-between gap-3 py-3 text-xs"><dt className="text-muted-foreground">Operator</dt><dd className="font-semibold text-foreground">{bus.operator}</dd></div>
+                <div className="flex justify-between gap-3 py-3 text-xs"><dt className="text-muted-foreground">Coach type</dt><dd className="font-semibold text-foreground">{bus.type}</dd></div>
+                <div className="flex justify-between gap-3 py-3 text-xs"><dt className="text-muted-foreground">Passenger rating</dt><dd className="inline-flex items-center gap-1 font-semibold text-foreground"><Star aria-hidden="true" className="size-3 fill-amber-400 text-amber-400" /> {bus.rating.toFixed(1)} / 5</dd></div>
+              </dl>
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-foreground">Cancellation policy</h4>
+              <div className="mt-3 rounded-xl border border-border bg-[#fafbfc] p-4">
+                <div className="relative space-y-4 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:border-l before:border-dashed before:border-border">
+                  <div className="relative flex gap-3"><span className="mt-1 size-2.5 shrink-0 rounded-full border-2 border-success bg-white" /><p className="text-xs leading-5 text-secondary-foreground"><strong className="font-semibold text-foreground">More than 24 hours before departure</strong><br />Most of your fare is refundable, less applicable fees.</p></div>
+                  <div className="relative flex gap-3"><span className="mt-1 size-2.5 shrink-0 rounded-full border-2 border-warning bg-white" /><p className="text-xs leading-5 text-secondary-foreground"><strong className="font-semibold text-foreground">6–24 hours before departure</strong><br />A partial cancellation fee may apply.</p></div>
+                  <div className="relative flex gap-3"><span className="mt-1 size-2.5 shrink-0 rounded-full border-2 border-destructive bg-white" /><p className="text-xs leading-5 text-secondary-foreground"><strong className="font-semibold text-foreground">Less than 6 hours before departure</strong><br />Tickets may not be eligible for a refund.</p></div>
+                </div>
+                <p className="mt-3 border-t border-border pt-3 text-[10px] text-muted-foreground">Demo policy shown for illustration. Operator terms may vary.</p>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="sticky bottom-0 z-20 border-t border-border bg-white/95 px-4 py-3 shadow-[0_-8px_24px_-20px_rgba(32,33,36,0.35)] backdrop-blur-md sm:px-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:items-center sm:gap-6">
+            <div className="min-w-0"><p className="text-[10px] font-medium text-muted-foreground">Selected seats</p><p className="mt-0.5 truncate text-xs font-bold text-foreground">{selection.seatIds.length ? selection.seatIds.join(", ") : "None yet"}</p></div>
+            <div className="min-w-0"><p className="text-[10px] font-medium text-muted-foreground">Boarding point</p><p className="mt-0.5 truncate text-xs font-bold text-foreground">{selectedBoarding?.name ?? "Choose a point"}</p></div>
+            <div className="min-w-0"><p className="text-[10px] font-medium text-muted-foreground">Dropping point</p><p className="mt-0.5 truncate text-xs font-bold text-foreground">{selectedDropping?.name ?? "Choose a point"}</p></div>
+            <div className="min-w-0"><p className="text-[10px] font-medium text-muted-foreground">Total fare</p><p className="mt-0.5 flex items-center text-sm font-extrabold text-foreground"><IndianRupee aria-hidden="true" className="size-3.5" />{total.toLocaleString("en-IN")}</p></div>
+          </div>
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <Button className="h-10 w-full rounded-xl px-5 text-xs font-bold sm:w-auto" disabled={!canContinue} onClick={onContinue} type="button">
+              Continue <ArrowRight aria-hidden="true" className="size-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function SearchResults({
+  initialSearch,
+  initialSelection,
+}: {
+  initialSearch: SearchQuery;
+  initialSelection: Omit<BookingSelection, "busId"> & { busId: string };
+}) {
+  const router = useRouter();
   const [selectedTypes, setSelectedTypes] = useState<TypeFilter[]>([]);
   const [selectedTimes, setSelectedTimes] = useState<DepartureSlot[]>([]);
   const [priceLimit, setPriceLimit] = useState(priceCeiling);
   const [minimumRating, setMinimumRating] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>("price");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [selectedBusId, setSelectedBusId] = useState<string | null>(null);
+  const [openBusId, setOpenBusId] = useState<string | null>(initialSelection.busId || null);
+  const [selection, setSelection] = useState<BookingSelection>(() => ({
+    busId: initialSelection.busId,
+    seatIds: initialSelection.seatIds,
+    boardingPointId: initialSelection.boardingPointId,
+    droppingPointId: initialSelection.droppingPointId,
+  }));
+  const [continueNotice, setContinueNotice] = useState(false);
 
   const routeBuses = useMemo(
     () => mockBuses.filter((bus) =>
@@ -365,6 +723,34 @@ export function SearchResults({ initialSearch }: { initialSearch: SearchQuery })
     onClear: clearFilters,
   };
 
+  function persistSelection(next: BookingSelection, step?: string) {
+    setSelection(next);
+    const params = new URLSearchParams({ from: initialSearch.from, to: initialSearch.to, date: initialSearch.date });
+    if (next.busId) params.set("busId", next.busId);
+    if (next.seatIds.length) params.set("seats", next.seatIds.join(","));
+    if (next.boardingPointId) params.set("boarding", next.boardingPointId);
+    if (next.droppingPointId) params.set("dropping", next.droppingPointId);
+    if (step) params.set("step", step);
+    router.replace(`/search?${params.toString()}`, { scroll: false });
+  }
+
+  function toggleSeatPanel(busId: string) {
+    setContinueNotice(false);
+    if (openBusId === busId) {
+      setOpenBusId(null);
+      return;
+    }
+    setOpenBusId(busId);
+    if (selection.busId !== busId) {
+      persistSelection({ busId, seatIds: [], boardingPointId: "", droppingPointId: "" });
+    }
+  }
+
+  function continueToPassengers() {
+    persistSelection(selection, "passengers");
+    setContinueNotice(true);
+  }
+
   return (
     <div className="min-h-screen bg-[#f7f8fa]">
       <StickyModifySearch initialSearch={initialSearch} />
@@ -418,15 +804,29 @@ export function SearchResults({ initialSearch }: { initialSearch: SearchQuery })
               <p className="text-sm font-bold text-foreground"><span className="text-brand">{filteredBuses.length}</span> buses available</p>
               <span className="text-xs text-muted-foreground">Prices include base fare</span>
             </div>
-            {selectedBusId ? (
+            {continueNotice ? (
               <p aria-live="polite" className="mb-3 flex items-center gap-2 rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-sm font-medium text-success">
-                <Check aria-hidden="true" className="size-4" /> {mockBuses.find((bus) => bus.id === selectedBusId)?.name} selected. Seat selection is the next step.
+                <Check aria-hidden="true" className="size-4" /> Your bus, seat and point choices are saved in the URL for the next booking step.
               </p>
             ) : null}
             {filteredBuses.length ? (
               <div className="space-y-3.5">
                 {filteredBuses.map((bus) => (
-                  <BusCard bus={bus} key={bus.id} onViewSeats={() => setSelectedBusId(bus.id)} selected={selectedBusId === bus.id} />
+                  <div className="space-y-2" key={bus.id}>
+                    <BusCard bus={bus} expanded={openBusId === bus.id} onViewSeats={() => toggleSeatPanel(bus.id)} />
+                    {openBusId === bus.id ? (
+                      <BookingPanel
+                        bus={bus}
+                        onClose={() => setOpenBusId(null)}
+                        onContinue={continueToPassengers}
+                        onSelectionChange={(next) => {
+                          setContinueNotice(false);
+                          persistSelection(next);
+                        }}
+                        selection={selection}
+                      />
+                    ) : null}
+                  </div>
                 ))}
               </div>
             ) : (

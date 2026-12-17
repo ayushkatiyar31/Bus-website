@@ -13,6 +13,21 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const from = firstValue(params.from);
   const to = firstValue(params.to);
   const date = firstValue(params.date);
+  const busId = firstValue(params.busId);
+  const seats = firstValue(params.seats);
+  const boarding = firstValue(params.boarding);
+  const dropping = firstValue(params.dropping);
 
-  return <SearchResults key={`${from}:${to}:${date}`} initialSearch={{ from, to, date }} />;
+  return (
+    <SearchResults
+      key={`${from}:${to}:${date}`}
+      initialSearch={{ from, to, date }}
+      initialSelection={{
+        busId,
+        seatIds: seats ? seats.split(",").filter(Boolean) : [],
+        boardingPointId: boarding,
+        droppingPointId: dropping,
+      }}
+    />
+  );
 }
