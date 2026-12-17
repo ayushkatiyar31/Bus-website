@@ -5,7 +5,7 @@ import { validateBookingQuery } from "@/features/booking/validate-booking";
 
 export const metadata: Metadata = {
   title: "Passenger details",
-  description: "Review your Raj Bus trip and add passenger details to continue your demo booking.",
+  description: "Review your RajBus trip and add passenger details to continue your demo booking.",
 };
 
 type BookingPageProps = {

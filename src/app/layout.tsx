@@ -4,15 +4,15 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Raj Bus | Good journeys start here",
-    template: "%s | Raj Bus",
+    default: "RajBus | Good journeys start here",
+    template: "%s | RajBus",
   },
-  description: "Book your next bus journey with Raj Bus. Compare trusted rides, choose your seats, and travel with ease.",
-  applicationName: "Raj Bus",
+  description: "Book your next bus journey with RajBus. Compare trusted rides, choose your seats, and travel with ease.",
+  applicationName: "RajBus",
   openGraph: {
-    title: "Raj Bus | Good journeys start here",
-    description: "Find your next bus journey with Raj Bus. Trusted rides and easy booking.",
-    siteName: "Raj Bus",
+    title: "RajBus | Good journeys start here",
+    description: "Find your next bus journey with RajBus. Trusted rides and easy booking.",
+    siteName: "RajBus",
     type: "website",
   },
 };

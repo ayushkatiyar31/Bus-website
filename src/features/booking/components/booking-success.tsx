@@ -69,7 +69,7 @@ export function BookingSuccess() {
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-2.5">
                 <span className="grid size-10 place-items-center rounded-xl bg-white/15 print:border print:border-gray-300"><BusFront aria-hidden="true" className="size-5" /></span>
-                <div><p className="text-sm font-extrabold tracking-tight">Raj Bus</p><p className="mt-0.5 text-[10px] text-white print:text-gray-500">E-ticket · Keep this ticket handy</p></div>
+                <div><p className="text-sm font-extrabold tracking-tight">RajBus</p><p className="mt-0.5 text-[10px] text-white print:text-gray-500">E-ticket · Keep this ticket handy</p></div>
               </div>
               <div className="text-right"><p className="text-[10px] font-medium text-white print:text-gray-500">BOOKING ID</p><p className="mt-1 font-mono text-sm font-bold tracking-wide">{booking.bookingId}</p></div>
             </div>

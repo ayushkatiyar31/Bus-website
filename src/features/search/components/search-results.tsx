@@ -772,7 +772,7 @@ export function SearchResults({
         <div className="mb-5 flex flex-col gap-4 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Link className="transition-colors hover:text-brand" href="/">Raj Bus</Link>
+              <Link className="transition-colors hover:text-brand" href="/">RajBus</Link>
               <span aria-hidden="true">/</span> Search results
             </p>
             <h1 className="text-2xl font-extrabold tracking-[-0.045em] text-foreground sm:text-3xl">

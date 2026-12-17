@@ -41,7 +41,7 @@ export const popularRoutes: PopularRoute[] = [
 export const promotions: Promotion[] = [
   {
     title: "Your first ride, on us",
-    description: "A little welcome treat for your first Raj Bus booking.",
+    description: "A little welcome treat for your first RajBus booking.",
     code: "HELLO10",
     detail: "Save 10% on your first trip",
     highlight: "10% OFF",
