@@ -120,7 +120,7 @@ export function BookingForm({ booking }: { booking: BookingStart }) {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8fa]">
+    <main className="animate-fade-in min-h-screen bg-[#f7f8fa]">
       <header className="border-b border-border/80 bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-page sm:h-[4.5rem]">
           <Link className="inline-flex items-center gap-2 text-base font-extrabold tracking-tight text-foreground" href="/">
@@ -165,17 +165,17 @@ export function BookingForm({ booking }: { booking: BookingStart }) {
                       <div className="grid gap-3 sm:grid-cols-[1.4fr_0.65fr_0.9fr]">
                         <div className="space-y-1.5">
                           <Label className="text-xs" htmlFor={`${prefix}-name`}>Full name</Label>
-                          <Input aria-invalid={Boolean(errors.name)} aria-required="true" autoComplete="name" className="h-10 bg-white text-sm" id={`${prefix}-name`} onChange={(event) => updatePassenger(index, "name", event.target.value)} placeholder="As shown on ID" value={passenger.name} />
+                          <Input aria-invalid={Boolean(errors.name)} aria-required="true" autoComplete="name" className="h-11 bg-white text-sm" id={`${prefix}-name`} onChange={(event) => updatePassenger(index, "name", event.target.value)} placeholder="As shown on ID" value={passenger.name} />
                           {errors.name ? <p className="text-[11px] font-medium text-destructive" id={`${prefix}-name-error`}>{errors.name}</p> : null}
                         </div>
                         <div className="space-y-1.5">
                           <Label className="text-xs" htmlFor={`${prefix}-age`}>Age</Label>
-                          <Input aria-invalid={Boolean(errors.age)} aria-required="true" className="h-10 bg-white text-sm" id={`${prefix}-age`} max={120} min={1} onChange={(event) => updatePassenger(index, "age", event.target.value)} placeholder="Age" type="number" value={passenger.age} />
+                          <Input aria-invalid={Boolean(errors.age)} aria-required="true" className="h-11 bg-white text-sm" id={`${prefix}-age`} max={120} min={1} onChange={(event) => updatePassenger(index, "age", event.target.value)} placeholder="Age" type="number" value={passenger.age} />
                           {errors.age ? <p className="text-[11px] font-medium text-destructive" id={`${prefix}-age-error`}>{errors.age}</p> : null}
                         </div>
                         <div className="space-y-1.5">
                           <Label className="text-xs" htmlFor={`${prefix}-gender`}>Gender</Label>
-                          <select aria-invalid={Boolean(errors.gender)} aria-required="true" className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" id={`${prefix}-gender`} onChange={(event) => updatePassenger(index, "gender", event.target.value)} value={passenger.gender}>
+                          <select aria-invalid={Boolean(errors.gender)} aria-required="true" className="h-11 w-full rounded-md border border-input bg-white px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" id={`${prefix}-gender`} onChange={(event) => updatePassenger(index, "gender", event.target.value)} value={passenger.gender}>
                             <option value="">Select</option>
                             <option value="Female">Female</option>
                             <option value="Male">Male</option>
@@ -198,12 +198,12 @@ export function BookingForm({ booking }: { booking: BookingStart }) {
               <CardContent className="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-6 sm:py-5">
                 <div className="space-y-1.5">
                   <Label className="text-xs" htmlFor="contact-email">Email address</Label>
-                  <Input aria-invalid={Boolean(contactErrors.email)} aria-required="true" autoComplete="email" className="h-10 bg-white text-sm" id="contact-email" onChange={(event) => { setEmail(event.target.value); setContactErrors((current) => ({ ...current, email: undefined })); }} placeholder="you@example.com" type="email" value={email} />
+                  <Input aria-invalid={Boolean(contactErrors.email)} aria-required="true" autoComplete="email" className="h-11 bg-white text-sm" id="contact-email" onChange={(event) => { setEmail(event.target.value); setContactErrors((current) => ({ ...current, email: undefined })); }} placeholder="you@example.com" type="email" value={email} />
                   {contactErrors.email ? <p className="text-[11px] font-medium text-destructive">{contactErrors.email}</p> : null}
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs" htmlFor="contact-phone">Phone number</Label>
-                  <div className="flex h-10 overflow-hidden rounded-md border border-input bg-white focus-within:ring-2 focus-within:ring-ring/30">
+                  <div className="flex h-11 overflow-hidden rounded-md border border-input bg-white focus-within:ring-2 focus-within:ring-ring/30">
                     <span className="inline-flex items-center border-r border-border bg-muted/50 px-3 text-xs font-semibold text-muted-foreground">+91</span>
                     <input aria-invalid={Boolean(contactErrors.phone)} aria-required="true" autoComplete="tel-national" className="min-w-0 flex-1 bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground" id="contact-phone" inputMode="numeric" maxLength={10} onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(0, 10)); setContactErrors((current) => ({ ...current, phone: undefined })); }} placeholder="10-digit mobile number" type="tel" value={phone} />
                   </div>

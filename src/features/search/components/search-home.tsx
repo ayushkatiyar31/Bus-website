@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type Ref } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowDownUp,
@@ -8,6 +9,7 @@ import {
   BusFront,
   CalendarDays,
   Clock3,
+  CircleHelp,
   Headphones,
   IndianRupee,
   Menu,
@@ -39,7 +41,7 @@ const whyRajBus = [
 
 function BrandMark() {
   return (
-    <a className="group inline-flex items-center gap-2.5" href="#top" aria-label="Raj Bus home">
+    <Link className="group inline-flex items-center gap-2.5" href="/" aria-label="Raj Bus home">
       <span className="bg-brand-gradient grid size-10 place-items-center rounded-xl text-white shadow-sm transition-transform group-hover:-rotate-3 group-hover:scale-105">
         <BusFront aria-hidden="true" className="size-5" strokeWidth={2.3} />
       </span>
@@ -47,17 +49,22 @@ function BrandMark() {
         Raj <span className="text-brand">Bus</span>
         <span className="ml-0.5 text-brand-orange">.</span>
       </span>
-    </a>
+    </Link>
   );
 }
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [demoNotice, setDemoNotice] = useState("");
   const links = [
     { label: "Bus Tickets", href: "#search-buses" },
     { label: "Offers", href: "#offers" },
-    { label: "Help", href: "#help" },
   ];
+
+  function showDemoNotice(message: string) {
+    setDemoNotice(message);
+    setMenuOpen(false);
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-white/90 shadow-[0_4px_20px_-16px_rgba(32,33,36,0.28)] backdrop-blur-xl">
@@ -68,7 +75,7 @@ function SiteHeader() {
             <a
               aria-current={index === 0 ? "page" : undefined}
               className={cn(
-                "text-sm transition-colors hover:text-brand",
+                "py-3 text-sm transition-colors hover:text-brand",
                 index === 0 ? "font-semibold text-brand" : "font-medium text-muted-foreground",
               )}
               href={link.href}
@@ -77,21 +84,22 @@ function SiteHeader() {
               {link.label}
             </a>
           ))}
+          <button className="py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:rounded-sm" onClick={() => showDemoNotice("Help is part of this Raj Bus demo. No support service is connected yet.")} type="button">Help</button>
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <Button size="sm" variant="outline" className="rounded-full px-4" type="button">
+          <Button onClick={() => showDemoNotice("Login is a demo feature and isn’t connected yet.")} size="sm" variant="outline" className="h-11 rounded-full px-4" type="button">
             <UserRound aria-hidden="true" className="size-4" /> Log in
           </Button>
         </div>
         <div className="flex items-center gap-2 md:hidden">
-          <Button asChild size="sm" className="h-9 rounded-full px-3.5 text-xs">
+          <Button asChild size="sm" className="h-11 rounded-full px-3.5 text-xs">
             <a href="#search-buses">Book a bus</a>
           </Button>
           <button
             aria-controls="mobile-navigation"
             aria-expanded={menuOpen}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="grid size-10 place-items-center rounded-xl text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="grid size-11 place-items-center rounded-xl text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => setMenuOpen((open) => !open)}
             type="button"
           >
@@ -112,10 +120,20 @@ function SiteHeader() {
                 {link.label}
               </a>
             ))}
-            <Button className="mt-2 h-11 justify-center rounded-xl" variant="outline" type="button" onClick={() => setMenuOpen(false)}>
+            <button className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-3 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted hover:text-brand focus-visible:rounded-lg" onClick={() => showDemoNotice("Help is part of this Raj Bus demo. No support service is connected yet.")} type="button">
+              <CircleHelp aria-hidden="true" className="size-4" /> Help
+            </button>
+            <Button className="mt-2 h-11 justify-center rounded-xl" variant="outline" type="button" onClick={() => showDemoNotice("Login is a demo feature and isn’t connected yet.")}>
               <UserRound aria-hidden="true" className="size-4" /> Log in
             </Button>
           </nav>
+        </div>
+      ) : null}
+      {demoNotice ? (
+        <div aria-live="polite" className="animate-fade-up absolute inset-x-4 top-full z-[60] mx-auto mt-2 flex max-w-md items-start gap-3 rounded-2xl border border-border bg-white p-4 text-sm text-foreground shadow-popover sm:inset-x-auto sm:right-5" role="status">
+          <CircleHelp aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
+          <p className="flex-1 leading-5">{demoNotice}</p>
+          <button aria-label="Dismiss message" className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setDemoNotice("")} type="button"><X aria-hidden="true" className="size-4" /></button>
         </div>
       ) : null}
     </header>
@@ -129,7 +147,7 @@ function OffersSection() {
       badge: "border-white/25 bg-white/15 text-white",
       code: "border-white/30 bg-white/10 text-white",
       orb: "border-white/15",
-      accent: "text-white/75",
+      accent: "text-white",
       action: "text-white hover:bg-white/15",
     },
     peach: {
@@ -181,7 +199,7 @@ function OffersSection() {
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-3 border-t border-current/15 pt-4">
                   <span className={cn("rounded-lg border border-dashed px-3 py-2 font-mono text-xs font-bold tracking-[0.12em]", tone.code)}>{offer.code}</span>
-                  <a className={cn("inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold transition-colors", tone.action)} href="#search-buses">
+                  <a className={cn("inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold transition-colors", tone.action)} href="#search-buses">
                     Book now <ArrowRight aria-hidden="true" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                   </a>
                 </div>
@@ -241,7 +259,7 @@ function SiteFooter() {
               <ul className="mt-3 space-y-2.5">
                 {group.links.map((link) => (
                   <li key={link.label}>
-                    <a className="text-sm text-muted-foreground transition-colors hover:text-brand" href={link.href}>{link.label}</a>
+                    <a className="inline-flex min-h-11 items-center py-2 text-sm text-muted-foreground transition-colors hover:text-brand focus-visible:rounded-sm" href={link.href}>{link.label}</a>
                   </li>
                 ))}
               </ul>
@@ -316,7 +334,7 @@ function SearchForm({ route, onRouteChange }: SearchFormProps) {
           />
           <button
             aria-label="Swap departure and destination"
-            className="mx-auto -my-1 grid size-10 place-items-center rounded-full border border-border bg-white text-brand shadow-sm transition-all hover:rotate-180 hover:border-brand/30 hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:mb-0.5"
+            className="mx-auto -my-1 grid size-11 place-items-center rounded-full border border-border bg-white text-brand shadow-sm transition-all hover:rotate-180 hover:border-brand/30 hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:mb-0.5"
             onClick={swapCities}
             type="button"
           >
@@ -404,11 +422,11 @@ export function SearchHome({ className }: SearchHomeProps) {
   }
 
   return (
-    <div id="top" className={cn("min-h-screen bg-background", className)}>
+    <div id="top" className={cn("animate-fade-in min-h-screen bg-background", className)}>
       <SiteHeader />
 
       <main>
-      <section className="relative isolate bg-[#fff8f4]">
+      <section className="animate-fade-up relative isolate bg-[#fff8f4]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute -right-28 -top-36 size-[27rem] rounded-full bg-orange-200/35 blur-3xl" />
           <div className="absolute -left-28 top-40 size-[24rem] rounded-full bg-rose-200/30 blur-3xl" />
@@ -534,7 +552,7 @@ function PopularRouteCard({ from, to, duration, startingFare, tag, index, onSele
             <p className="mt-0.5 flex items-center text-lg font-extrabold tracking-tight text-foreground"><IndianRupee aria-hidden="true" className="size-4" />{startingFare}<span className="ml-1 text-xs font-medium text-muted-foreground">/ seat</span></p>
           </div>
           <button
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-brand transition-all hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-brand transition-all hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={onSelect}
             type="button"
           >

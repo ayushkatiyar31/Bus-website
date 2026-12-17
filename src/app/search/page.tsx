@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { SearchResults } from "@/features/search/components/search-results";
+
+export const metadata: Metadata = {
+  title: "Bus search results",
+  description: "Compare Raj Bus routes, timings, fares and seats to find the right bus for your trip.",
+};
 
 type SearchPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -95,23 +95,23 @@ function StickyModifySearch({ initialSearch }: { initialSearch: SearchQuery }) {
             <ArrowLeft aria-hidden="true" className="size-3.5" /> Back to home
           </Link>
         </div>
-        <form aria-label="Modify bus search" className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_1fr_1fr_auto] sm:items-end" onSubmit={handleSubmit}>
+        <form aria-label="Modify bus search" className="grid grid-cols-2 gap-2 md:grid-cols-[1fr_auto_1fr_1fr_auto] md:items-end" onSubmit={handleSubmit}>
           <div className="space-y-1">
             <label className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground sm:text-xs" htmlFor="modify-from">
               <MapPin aria-hidden="true" className="size-3 text-brand" /> From
             </label>
-            <select className="h-10 w-full appearance-none rounded-lg border border-input bg-white px-2.5 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm" id="modify-from" onChange={(event) => setFrom(event.target.value)} value={from}>
+            <select className="h-11 w-full appearance-none rounded-lg border border-input bg-white px-2.5 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm" id="modify-from" onChange={(event) => setFrom(event.target.value)} value={from}>
               {cities.map((city) => <option key={city.code} value={city.name}>{city.name}</option>)}
             </select>
           </div>
-          <button aria-label="Swap departure and destination" className="hidden size-9 place-items-center self-end rounded-lg border border-border text-brand transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid" onClick={() => { setFrom(to); setTo(from); }} type="button">
+          <button aria-label="Swap departure and destination" className="hidden size-11 place-items-center self-end rounded-lg border border-border text-brand transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:grid" onClick={() => { setFrom(to); setTo(from); }} type="button">
             <ArrowDownUp aria-hidden="true" className="size-4" />
           </button>
           <div className="space-y-1">
             <label className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground sm:text-xs" htmlFor="modify-to">
               <MapPin aria-hidden="true" className="size-3 text-brand" /> To
             </label>
-            <select className="h-10 w-full appearance-none rounded-lg border border-input bg-white px-2.5 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm" id="modify-to" onChange={(event) => setTo(event.target.value)} value={to}>
+            <select className="h-11 w-full appearance-none rounded-lg border border-input bg-white px-2.5 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm" id="modify-to" onChange={(event) => setTo(event.target.value)} value={to}>
               {cities.map((city) => <option key={city.code} value={city.name}>{city.name}</option>)}
             </select>
           </div>
@@ -119,9 +119,9 @@ function StickyModifySearch({ initialSearch }: { initialSearch: SearchQuery }) {
             <label className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground sm:text-xs" htmlFor="modify-date">
               <CalendarDays aria-hidden="true" className="size-3 text-brand" /> Travel date
             </label>
-            <Input className="h-10 rounded-lg border-input px-2.5 text-xs font-semibold sm:text-sm" id="modify-date" min={tomorrowDate()} onChange={(event) => setDate(event.target.value)} required type="date" value={date} />
+            <Input className="h-11 rounded-lg border-input px-2.5 text-xs font-semibold sm:text-sm" id="modify-date" min={tomorrowDate()} onChange={(event) => setDate(event.target.value)} required type="date" value={date} />
           </div>
-          <Button className="col-span-2 h-10 rounded-lg px-5 text-xs font-bold sm:col-span-1 sm:text-sm" type="submit">
+          <Button className="col-span-2 h-11 rounded-lg px-5 text-xs font-bold md:col-span-1 md:text-sm" type="submit">
             Modify search <ArrowRight aria-hidden="true" className="size-4" />
           </Button>
         </form>
@@ -162,7 +162,7 @@ function FilterPanel({
         <div className="flex items-center gap-2 font-bold text-foreground">
           <Filter aria-hidden="true" className="size-4 text-brand" /> Filters
         </div>
-        <button className="text-xs font-semibold text-brand transition-colors hover:text-brand-hover" onClick={onClear} type="button">Clear all</button>
+        <button className="min-h-11 rounded-md px-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={onClear} type="button">Clear all</button>
       </div>
 
       <fieldset className="border-b border-border py-4">
@@ -171,7 +171,7 @@ function FilterPanel({
           {typeFilters.map((type) => {
             const id = `${idPrefix}-type-${type.toLowerCase().replace(/[^a-z]+/g, "-")}`;
             return (
-              <label className="flex cursor-pointer items-center gap-2 text-sm text-secondary-foreground" htmlFor={id} key={type}>
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-secondary-foreground" htmlFor={id} key={type}>
                 <input checked={selectedTypes.includes(type)} className="size-4 accent-brand" id={id} onChange={(event) => onTypeChange(type, event.target.checked)} type="checkbox" />
                 {type}
               </label>
@@ -186,7 +186,7 @@ function FilterPanel({
           {departureFilters.map((slot) => {
             const id = `${idPrefix}-time-${slot.value}`;
             return (
-              <label className="flex cursor-pointer items-center justify-between gap-2 text-sm" htmlFor={id} key={slot.value}>
+              <label className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm" htmlFor={id} key={slot.value}>
                 <span className="flex items-center gap-2 text-secondary-foreground">
                   <input checked={selectedTimes.includes(slot.value)} className="size-4 accent-brand" id={id} onChange={(event) => onTimeChange(slot.value, event.target.checked)} type="checkbox" />
                   {slot.label}
@@ -202,7 +202,7 @@ function FilterPanel({
         <legend className="mb-3 flex w-full items-center justify-between text-sm font-bold text-foreground">
           Price range <span className="text-xs font-semibold text-brand">Up to ₹{priceLimit.toLocaleString("en-IN")}</span>
         </legend>
-        <input aria-label="Maximum ticket price" className="w-full accent-brand" max={priceCeiling} min={priceFloor} onChange={(event) => onPriceChange(Number(event.target.value))} step="50" type="range" value={priceLimit} />
+        <input aria-label="Maximum ticket price" className="h-11 w-full accent-brand" max={priceCeiling} min={priceFloor} onChange={(event) => onPriceChange(Number(event.target.value))} step="50" type="range" value={priceLimit} />
         <div className="mt-1 flex justify-between text-[10px] text-muted-foreground"><span>₹{priceFloor}</span><span>₹{priceCeiling}+</span></div>
       </fieldset>
 
@@ -212,7 +212,7 @@ function FilterPanel({
           {[3, 4, 4.5].map((rating) => {
             const id = `${idPrefix}-rating-${String(rating).replace(".", "-")}`;
             return (
-              <label className={cn("inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors", minimumRating === rating ? "border-brand bg-brand-soft text-brand" : "border-border bg-white text-secondary-foreground hover:border-brand/30")} htmlFor={id} key={rating}>
+              <label className={cn("inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring", minimumRating === rating ? "border-brand bg-brand-soft text-brand" : "border-border bg-white text-secondary-foreground hover:border-brand/30")} htmlFor={id} key={rating}>
                 <input checked={minimumRating === rating} className="sr-only" id={id} name={`${idPrefix}-rating`} onChange={() => onRatingChange(rating)} type="radio" />
                 <Star aria-hidden="true" className="size-3.5 fill-amber-400 text-amber-400" /> {rating}+
               </label>
@@ -302,7 +302,7 @@ function BusCard({ bus, expanded, onViewSeats }: { bus: BusResult; expanded: boo
             <IndianRupee aria-hidden="true" className="size-4" />{bus.price}
           </p>
         </div>
-        <Button aria-controls={`seat-panel-${bus.id}`} aria-expanded={expanded} className="h-10 w-full rounded-xl px-4 text-xs font-bold sm:w-auto sm:min-w-32" onClick={onViewSeats} type="button">
+        <Button aria-controls={`seat-panel-${bus.id}`} aria-expanded={expanded} className="h-11 w-full rounded-xl px-4 text-xs font-bold sm:w-auto sm:min-w-32" onClick={onViewSeats} type="button">
           {expanded ? "Hide Seats" : "View Seats"} {expanded ? <X aria-hidden="true" className="size-4" /> : <ArrowRight aria-hidden="true" className="size-4" />}
         </Button>
       </div>
@@ -526,13 +526,13 @@ function BookingPanel({
   const upperDeckLabel = sleeper ? "Upper berths" : "Upper deck";
 
   return (
-    <section aria-label={`Choose seats and trip details for ${bus.name}`} className="rounded-2xl border border-brand/15 bg-white shadow-[0_16px_44px_-28px_rgba(32,33,36,0.32)]" id={`seat-panel-${bus.id}`}>
+    <section aria-label={`Choose seats and trip details for ${bus.name}`} className="animate-fade-up rounded-2xl border border-brand/15 bg-white shadow-[0_16px_44px_-28px_rgba(32,33,36,0.32)]" id={`seat-panel-${bus.id}`}>
       <div className="flex items-center justify-between gap-3 border-b border-border bg-white px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="bg-brand-gradient grid size-8 shrink-0 place-items-center rounded-lg text-white"><BusFront aria-hidden="true" className="size-4" /></span>
           <div className="min-w-0"><p className="truncate text-sm font-bold text-foreground">{bus.name}</p><p className="text-[10px] text-muted-foreground">{bus.type} · {bus.from} to {bus.to}</p></div>
         </div>
-        <button aria-label="Close seat selection" className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={onClose} type="button"><X aria-hidden="true" className="size-4" /></button>
+        <button aria-label="Close seat selection" className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={onClose} type="button"><X aria-hidden="true" className="size-4" /></button>
       </div>
 
       <div aria-label="Bus booking details" className="grid grid-cols-2 border-b border-border sm:grid-cols-4" role="tablist">
@@ -633,7 +633,7 @@ function BookingPanel({
             <div className="min-w-0"><p className="text-[10px] font-medium text-muted-foreground">Total fare</p><p className="mt-0.5 flex items-center text-sm font-extrabold text-foreground"><IndianRupee aria-hidden="true" className="size-3.5" />{total.toLocaleString("en-IN")}</p></div>
           </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <Button className="h-10 w-full rounded-xl px-5 text-xs font-bold sm:w-auto" disabled={!canContinue} onClick={onContinue} type="button">
+            <Button className="h-11 w-full rounded-xl px-5 text-xs font-bold sm:w-auto" disabled={!canContinue} onClick={onContinue} type="button">
               Continue <ArrowRight aria-hidden="true" className="size-4" />
             </Button>
           </div>
@@ -657,6 +657,8 @@ export function SearchResults({
   const [minimumRating, setMinimumRating] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>("price");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const filterTriggerRef = useRef<HTMLButtonElement>(null);
+  const filterDrawerRef = useRef<HTMLElement>(null);
   const [openBusId, setOpenBusId] = useState<string | null>(initialSelection.busId || null);
   const [selection, setSelection] = useState<BookingSelection>(() => ({
     busId: initialSelection.busId,
@@ -664,6 +666,13 @@ export function SearchResults({
     boardingPointId: initialSelection.boardingPointId,
     droppingPointId: initialSelection.droppingPointId,
   }));
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    filterDrawerRef.current?.focus();
+    return () => previousFocus?.focus();
+  }, [mobileFiltersOpen]);
 
   const routeBuses = useMemo(
     () => mockBuses.filter((bus) =>
@@ -757,7 +766,7 @@ export function SearchResults({
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa]">
+    <div className="animate-fade-in min-h-screen bg-[#f7f8fa]">
       <StickyModifySearch initialSearch={initialSearch} />
       <main className="mx-auto max-w-7xl px-page pb-12 pt-6 sm:pb-16 sm:pt-9">
         <div className="mb-5 flex flex-col gap-4 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
@@ -776,13 +785,13 @@ export function SearchResults({
             </p>
           </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <Button className="h-10 gap-2 rounded-xl border-border bg-white text-xs font-semibold lg:hidden" onClick={() => setMobileFiltersOpen((open) => !open)} type="button" variant="outline">
+            <Button aria-controls="mobile-filter-drawer" aria-expanded={mobileFiltersOpen} aria-haspopup="dialog" className="h-11 gap-2 rounded-xl border-border bg-white text-xs font-semibold lg:hidden" onClick={() => setMobileFiltersOpen((open) => !open)} ref={filterTriggerRef} type="button" variant="outline">
               <Filter aria-hidden="true" className="size-4 text-brand" /> Filters
               {(selectedTypes.length + selectedTimes.length + (minimumRating !== null ? 1 : 0)) > 0 ? <Badge className="size-5 rounded-full p-0 text-[10px]">{selectedTypes.length + selectedTimes.length + (minimumRating !== null ? 1 : 0)}</Badge> : null}
             </Button>
             <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground" htmlFor="sort-results">
               Sort by
-              <select className="h-10 rounded-xl border border-input bg-white px-3 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm" id="sort-results" onChange={(event) => setSortBy(event.target.value as SortOption)} value={sortBy}>
+            <select className="h-11 rounded-xl border border-input bg-white px-3 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm" id="sort-results" onChange={(event) => setSortBy(event.target.value as SortOption)} value={sortBy}>
                 <option value="price">Lowest price</option>
                 <option value="departure">Departure</option>
                 <option value="rating">Highest rated</option>
@@ -793,8 +802,46 @@ export function SearchResults({
         </div>
 
         {mobileFiltersOpen ? (
-          <div className="mb-4 lg:hidden">
-            <FilterPanel {...filterProps} idPrefix="mobile" />
+          <div className="fixed inset-0 z-[70] flex items-end bg-black/40 lg:hidden" onClick={() => setMobileFiltersOpen(false)}>
+            <section
+              aria-labelledby="mobile-filter-title"
+              aria-modal="true"
+              className="animate-fade-up flex max-h-[88dvh] w-full flex-col rounded-t-3xl bg-[#f7f8fa] shadow-[0_-18px_48px_-24px_rgba(20,24,34,0.4)]"
+              id="mobile-filter-drawer"
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  setMobileFiltersOpen(false);
+                  return;
+                }
+                if (event.key !== "Tab" || !filterDrawerRef.current) return;
+                const focusable = Array.from(filterDrawerRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+                if (!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                  event.preventDefault();
+                  last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                  event.preventDefault();
+                  first.focus();
+                }
+              }}
+              ref={filterDrawerRef}
+              role="dialog"
+              tabIndex={-1}
+            >
+              <div className="flex shrink-0 items-center justify-between border-b border-border bg-white px-5 py-4">
+                <div><h2 className="text-base font-bold text-foreground" id="mobile-filter-title">Filter buses</h2><p className="mt-0.5 text-xs text-muted-foreground">Narrow down your ride options</p></div>
+                <button aria-label="Close filters" className="grid size-11 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setMobileFiltersOpen(false)} type="button"><X aria-hidden="true" className="size-5" /></button>
+              </div>
+              <div className="overflow-y-auto p-4">
+                <FilterPanel {...filterProps} idPrefix="mobile" />
+              </div>
+              <div className="shrink-0 border-t border-border bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+                <Button className="h-12 w-full rounded-xl text-sm" onClick={() => setMobileFiltersOpen(false)} type="button">Show {filteredBuses.length} buses</Button>
+              </div>
+            </section>
           </div>
         ) : null}
 

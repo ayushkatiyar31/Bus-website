@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="rajbus-brand" x1="5" y1="8" x2="58" y2="57" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d9232e"/>
+      <stop offset=".55" stop-color="#e34822"/>
+      <stop offset="1" stop-color="#c2410c"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#rajbus-brand)"/>
+  <path d="M17 36V23c0-4 3-7 7-7h16c4 0 7 3 7 7v13M17 36h30v7H17v-7Zm4 0v-9h22v9M23 47a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm18 0a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M27 31h.01M37 31h.01" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
+</svg>

@@ -8,8 +8,8 @@
   /* RAJ BUS brand palette */
   --brand: #d9232e;
   --brand-hover: #bd1e28;
-  --brand-orange: #f97316;
-  --brand-gradient: linear-gradient(112deg, #d9232e 0%, #ef3b22 52%, #f97316 100%);
+  --brand-orange: #c2410c;
+  --brand-gradient: linear-gradient(112deg, #d9232e 0%, #e34822 52%, #c2410c 100%);
   --brand-foreground: #ffffff;
   --brand-soft: #fff1f2;
 
@@ -30,7 +30,7 @@
   --accent-foreground: #a71923;
   --destructive: #c81e2b;
   --destructive-foreground: #ffffff;
-  --success: #16834a;
+  --success: #116b3b;
   --success-foreground: #ffffff;
   --warning: #a45a00;
   --warning-foreground: #ffffff;
@@ -60,6 +60,8 @@
   --muted-foreground: #a1a1aa;
   --accent: #3b2023;
   --accent-foreground: #ffb7bc;
+  --success: #5bd18a;
+  --success-foreground: #132519;
   --border: #38383e;
   --input: #45454c;
   --ring: #f05b64;
@@ -116,6 +118,24 @@
   --shadow-popover: var(--elevation-popover);
 }
 
+@keyframes rajbus-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rajbus-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: rajbus-fade-in 280ms ease-out both;
+}
+
+.animate-fade-up {
+  animation: rajbus-fade-up 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -170,5 +190,10 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .animate-fade-in,
+  .animate-fade-up {
+    animation: none !important;
   }
 }

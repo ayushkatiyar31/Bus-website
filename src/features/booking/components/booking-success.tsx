@@ -55,7 +55,7 @@ export function BookingSuccess() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8fa] px-4 py-8 sm:px-6 sm:py-12">
+    <main className="animate-fade-in min-h-screen bg-[#f7f8fa] px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 text-center print:hidden">
           <span className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-success/10 text-success"><Check aria-hidden="true" className="size-8" strokeWidth={2.5} /></span>
@@ -69,9 +69,9 @@ export function BookingSuccess() {
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-2.5">
                 <span className="grid size-10 place-items-center rounded-xl bg-white/15 print:border print:border-gray-300"><BusFront aria-hidden="true" className="size-5" /></span>
-                <div><p className="text-sm font-extrabold tracking-tight">Raj Bus</p><p className="mt-0.5 text-[10px] text-white/80 print:text-gray-500">E-ticket · Keep this ticket handy</p></div>
+                <div><p className="text-sm font-extrabold tracking-tight">Raj Bus</p><p className="mt-0.5 text-[10px] text-white print:text-gray-500">E-ticket · Keep this ticket handy</p></div>
               </div>
-              <div className="text-right"><p className="text-[10px] font-medium text-white/75 print:text-gray-500">BOOKING ID</p><p className="mt-1 font-mono text-sm font-bold tracking-wide">{booking.bookingId}</p></div>
+              <div className="text-right"><p className="text-[10px] font-medium text-white print:text-gray-500">BOOKING ID</p><p className="mt-1 font-mono text-sm font-bold tracking-wide">{booking.bookingId}</p></div>
             </div>
           </div>
 
@@ -84,7 +84,7 @@ export function BookingSuccess() {
 
             <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-muted/60 p-4 sm:grid-cols-3">
               <div className="flex items-start gap-2"><CalendarDays aria-hidden="true" className="mt-0.5 size-4 text-brand" /><div><p className="text-[10px] text-muted-foreground">Travel date</p><p className="mt-1 text-xs font-bold text-foreground">{formatDate(booking.date)}</p></div></div>
-              <div className="flex items-start gap-2"><TicketCheck aria-hidden="true" className="mt-0.5 size-4 text-brand" /><div><p className="text-[10px] text-muted-foreground">Bus</p><p className="mt-1 text-xs font-bold text-foreground">{booking.bus.name}</p><p className="mt-0.5 text-[10px] text-muted-foreground">{booking.bus.type}</p></div></div>
+              <div className="flex min-w-0 items-start gap-2"><TicketCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" /><div className="min-w-0"><p className="text-[10px] text-muted-foreground">Bus</p><p className="mt-1 break-words text-xs font-bold text-foreground">{booking.bus.name}</p><p className="mt-0.5 text-[10px] text-muted-foreground">{booking.bus.type}</p></div></div>
               <div className="flex items-start gap-2"><IndianRupee aria-hidden="true" className="mt-0.5 size-4 text-brand" /><div><p className="text-[10px] text-muted-foreground">Fare total</p><p className="mt-1 text-xs font-bold text-foreground">₹{booking.fare.total.toLocaleString("en-IN")}</p></div></div>
             </div>
 
@@ -110,7 +110,7 @@ export function BookingSuccess() {
 
             <div className="mt-5 flex items-center justify-between gap-3 border-t border-dashed border-border pt-4 text-xs">
               <p className="text-muted-foreground">Trip contact</p>
-              <p className="text-right font-medium text-foreground">{booking.contact.email} · +91 {booking.contact.phone}</p>
+              <p className="min-w-0 break-all text-right font-medium text-foreground">{booking.contact.email} · +91 {booking.contact.phone}</p>
             </div>
           </div>
         </Card>
