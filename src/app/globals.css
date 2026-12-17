@@ -1,30 +1,174 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 :root {
+  color-scheme: light;
+
+  /* RAJ BUS brand palette */
+  --brand: #d9232e;
+  --brand-hover: #bd1e28;
+  --brand-orange: #f97316;
+  --brand-gradient: linear-gradient(112deg, #d9232e 0%, #ef3b22 52%, #f97316 100%);
+  --brand-foreground: #ffffff;
+  --brand-soft: #fff1f2;
+
+  /* shadcn/ui semantic tokens */
   --background: #ffffff;
-  --foreground: #171717;
-  --radius: 0.625rem;
+  --foreground: #202124;
+  --card: #ffffff;
+  --card-foreground: #202124;
+  --popover: #ffffff;
+  --popover-foreground: #202124;
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: #f4f5f7;
+  --secondary-foreground: #34363a;
+  --muted: #f5f6f8;
+  --muted-foreground: #69707a;
+  --accent: #fff1f2;
+  --accent-foreground: #a71923;
+  --destructive: #c81e2b;
+  --destructive-foreground: #ffffff;
+  --success: #16834a;
+  --success-foreground: #ffffff;
+  --warning: #a45a00;
+  --warning-foreground: #ffffff;
+  --border: #e7e8eb;
+  --input: #d9dce1;
+  --ring: #d9232e;
+  --radius: 0.75rem;
+  --page-gutter: 1rem;
+
+  /* Elevation */
+  --elevation-card: 0 2px 10px rgb(32 33 36 / 5%), 0 1px 3px rgb(32 33 36 / 4%);
+  --elevation-card-hover: 0 12px 30px rgb(32 33 36 / 10%), 0 3px 8px rgb(32 33 36 / 5%);
+  --elevation-popover: 0 16px 40px rgb(32 33 36 / 14%), 0 4px 12px rgb(32 33 36 / 6%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #171719;
+  --foreground: #f5f5f6;
+  --card: #202023;
+  --card-foreground: #f5f5f6;
+  --popover: #202023;
+  --popover-foreground: #f5f5f6;
+  --secondary: #2b2b30;
+  --secondary-foreground: #f5f5f6;
+  --muted: #28282d;
+  --muted-foreground: #a1a1aa;
+  --accent: #3b2023;
+  --accent-foreground: #ffb7bc;
+  --border: #38383e;
+  --input: #45454c;
+  --ring: #f05b64;
+  --elevation-card: 0 2px 10px rgb(0 0 0 / 20%), 0 1px 3px rgb(0 0 0 / 15%);
+  --elevation-card-hover: 0 12px 30px rgb(0 0 0 / 30%), 0 3px 8px rgb(0 0 0 / 15%);
+  --elevation-popover: 0 16px 40px rgb(0 0 0 / 40%), 0 4px 12px rgb(0 0 0 / 20%);
 }
 
 @theme inline {
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-xs: calc(var(--radius) - 8px);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+  --font-sans: "Inter", "Aptos", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --spacing-page: clamp(1rem, 4vw, 3rem);
+  --breakpoint-xs: 30rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+  --shadow-card: var(--elevation-card);
+  --shadow-card-hover: var(--elevation-card-hover);
+  --shadow-popover: var(--elevation-popover);
 }
 
-@media (prefers-color-scheme: dark) {
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", "Aptos", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01" on;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgb(217 35 46 / 18%);
+  color: var(--foreground);
+}
+
+.bg-brand-gradient {
+  background-image: var(--brand-gradient);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 40rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page-gutter: 1.5rem;
   }
 }
 
-* { box-sizing: border-box; }
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (min-width: 64rem) {
+  :root {
+    --page-gutter: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RAJ BUS",
-  description: "RAJ BUS application",
+  title: "Raj Bus | Good journeys start here",
+  description: "Find your next bus journey with Raj Bus. Easy booking, trusted rides, and happy roads.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

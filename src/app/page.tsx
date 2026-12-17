@@ -1,3 +1,5 @@
+import { SearchHome } from "@/features/search/components/search-home";
+
 export default function HomePage() {
-  return <main className="min-h-screen" />;
+  return <SearchHome />;
 }
