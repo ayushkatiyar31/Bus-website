@@ -11,7 +11,6 @@ import {
   BedDouble,
   BatteryCharging,
   CalendarDays,
-  Check,
   CircleCheck,
   Filter,
   Droplets,
@@ -665,7 +664,6 @@ export function SearchResults({
     boardingPointId: initialSelection.boardingPointId,
     droppingPointId: initialSelection.droppingPointId,
   }));
-  const [continueNotice, setContinueNotice] = useState(false);
 
   const routeBuses = useMemo(
     () => mockBuses.filter((bus) =>
@@ -735,7 +733,6 @@ export function SearchResults({
   }
 
   function toggleSeatPanel(busId: string) {
-    setContinueNotice(false);
     if (openBusId === busId) {
       setOpenBusId(null);
       return;
@@ -746,9 +743,17 @@ export function SearchResults({
     }
   }
 
-  function continueToPassengers() {
-    persistSelection(selection, "passengers");
-    setContinueNotice(true);
+  function continueToBooking() {
+    const params = new URLSearchParams({
+      from: initialSearch.from,
+      to: initialSearch.to,
+      date: initialSearch.date,
+      busId: selection.busId,
+      seats: selection.seatIds.join(","),
+      boarding: selection.boardingPointId,
+      dropping: selection.droppingPointId,
+    });
+    router.push(`/booking?${params.toString()}`);
   }
 
   return (
@@ -804,11 +809,6 @@ export function SearchResults({
               <p className="text-sm font-bold text-foreground"><span className="text-brand">{filteredBuses.length}</span> buses available</p>
               <span className="text-xs text-muted-foreground">Prices include base fare</span>
             </div>
-            {continueNotice ? (
-              <p aria-live="polite" className="mb-3 flex items-center gap-2 rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-sm font-medium text-success">
-                <Check aria-hidden="true" className="size-4" /> Your bus, seat and point choices are saved in the URL for the next booking step.
-              </p>
-            ) : null}
             {filteredBuses.length ? (
               <div className="space-y-3.5">
                 {filteredBuses.map((bus) => (
@@ -818,9 +818,8 @@ export function SearchResults({
                       <BookingPanel
                         bus={bus}
                         onClose={() => setOpenBusId(null)}
-                        onContinue={continueToPassengers}
+                        onContinue={continueToBooking}
                         onSelectionChange={(next) => {
-                          setContinueNotice(false);
                           persistSelection(next);
                         }}
                         selection={selection}
